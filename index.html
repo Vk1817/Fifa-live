@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRICKCAST LIVE — Football Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --blue: #00e5ff;
+      --blue-glow: rgba(0,229,255,0.35);
+      --red: #ff2d2d;
+      --bg: #07090f;
+      --surface: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --text: #f0f4ff;
+      --muted: #6b7a99;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: var(--bg); font-family: 'Barlow', sans-serif;
+      color: var(--text); min-height: 100vh; overflow-x: hidden;
+    }
+    body::before {
+      content:''; position:fixed; inset:0; z-index:0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+      background-size:60px 60px;
+      mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+      pointer-events:none;
+    }
+    body::after {
+      content:''; position:fixed; top:-200px; left:50%; transform:translateX(-50%);
+      width:800px; height:600px; border-radius:50%;
+      background:radial-gradient(circle, rgba(0,229,255,0.12) 0%, transparent 70%);
+      filter:blur(60px); z-index:0; pointer-events:none;
+    }
+    .wrap { max-width:1300px; margin:0 auto; padding:0 24px 80px; position:relative; z-index:1; }
+    header {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:28px 0 48px; border-bottom:1px solid var(--border); margin-bottom:40px;
+    }
+    .brand { display:flex; align-items:center; gap:14px; }
+    .brand-icon {
+      width:48px; height:48px; border-radius:12px;
+      background:linear-gradient(135deg, var(--blue), #0098b8);
+      display:flex; align-items:center; justify-content:center;
+      font-size:22px; box-shadow:0 8px 24px rgba(0,229,255,0.35);
+    }
+    .brand-name {
+      font-family:'Barlow Condensed',sans-serif;
+      font-weight:900; font-size:1.7rem; letter-spacing:1px; text-transform:uppercase;
+    }
+    .brand-name span { color:var(--blue); }
+    .live-indicator {
+      display:flex; align-items:center; gap:8px;
+      background:rgba(255,45,45,0.1); border:1px solid rgba(255,45,45,0.3);
+      padding:8px 18px; border-radius:50px;
+      font-family:'Barlow Condensed',sans-serif;
+      font-weight:700; font-size:0.85rem; letter-spacing:2px; color:var(--red);
+    }
+    .pulse-dot {
+      width:8px; height:8px; border-radius:50%; background:var(--red);
+      animation:pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+    .tabs {
+      display:flex; gap:4px; background:var(--surface); border:1px solid var(--border);
+      border-radius:14px; padding:4px; width:fit-content; margin-bottom:36px;
+    }
+    .tab {
+      font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:0.9rem;
+      letter-spacing:1.5px; text-transform:uppercase; padding:10px 24px;
+      border-radius:10px; cursor:pointer; color:var(--muted); transition:all 0.25s;
+      border:none; background:none;
+    }
+    .tab.active { background:var(--blue); color:#fff; box-shadow:0 4px 16px rgba(0,229,255,0.35); }
+    .tab:hover:not(.active) { color:var(--text); }
+    .grid {
+      display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:24px;
+    }
+    .card {
+      background:var(--surface); border:1px solid var(--border); border-radius:20px;
+      overflow:hidden; transition:transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      display:flex; flex-direction:column; animation:fadeUp 0.5s both;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .card:hover {
+      transform:translateY(-6px); border-color:rgba(0,229,255,0.4);
+      box-shadow:0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(0,229,255,0.35);
+    }
+    .card-thumb { position:relative; height:190px; overflow:hidden; background:#0d1220; }
+    .card-thumb img { width:100%; height:100%; object-fit:cover; transition:transform 0.6s; }
+    .card:hover .card-thumb img { transform:scale(1.08); }
+    .card-thumb::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(to top, rgba(7,9,15,0.75) 0%, transparent 55%);
+    }
+    .badge-live {
+      position:absolute; top:14px; left:14px; z-index:2;
+      background:var(--red); color:#fff;
+      font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:0.72rem;
+      letter-spacing:2px; padding:4px 12px; border-radius:50px;
+      display:flex; align-items:center; gap:6px;
+      box-shadow:0 4px 16px rgba(255,45,45,0.5);
+    }
+    .badge-upcoming {
+      position:absolute; top:14px; left:14px; z-index:2;
+      background:rgba(0,0,0,0.55); color:var(--muted);
+      font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:0.72rem;
+      letter-spacing:2px; padding:4px 12px; border-radius:50px;
+      border:1px solid var(--border); backdrop-filter:blur(8px);
+    }
+    .card-body { padding:20px; flex:1; display:flex; flex-direction:column; }
+    .card-cat {
+      font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:0.72rem;
+      letter-spacing:2.5px; text-transform:uppercase; color:var(--blue); margin-bottom:8px;
+    }
+    .card-title {
+      font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1.25rem;
+      line-height:1.25; margin-bottom:12px;
+    }
+    .card-meta {
+      font-size:0.82rem; color:var(--muted); display:flex; align-items:center;
+      gap:6px; margin-bottom:20px;
+    }
+    .card-meta i { color:var(--blue); font-size:0.75rem; }
+    .btn-watch {
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      padding:13px; border-radius:12px;
+      font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1rem;
+      letter-spacing:1.5px; text-transform:uppercase; text-decoration:none;
+      transition:all 0.25s; margin-top:auto; border:none; cursor:pointer;
+    }
+    .btn-watch.live {
+      background:linear-gradient(135deg, var(--blue) 0%, #0098b8 100%); color:#fff;
+      box-shadow:0 6px 20px rgba(0,229,255,0.35);
+    }
+    .btn-watch.live:hover {
+      filter:brightness(1.15); box-shadow:0 10px 30px rgba(0,229,255,0.35); transform:scale(1.02);
+    }
+    .btn-watch.upcoming {
+      background:rgba(255,255,255,0.04); color:var(--muted);
+      border:1px solid var(--border); cursor:default; pointer-events:none;
+    }
+    .state {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:80px 0; text-align:center; gap:16px;
+    }
+    .spinner {
+      width:44px; height:44px; border:3px solid var(--border);
+      border-top-color:var(--blue); border-radius:50%; animation:spin 0.8s linear infinite;
+    }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .state p { color:var(--muted); font-size:0.9rem; }
+    /* ── Error box ── */
+    .error-detail {
+      background:rgba(255,60,60,0.07); border:1px solid rgba(255,60,60,0.2);
+      border-radius:10px; padding:14px 18px; max-width:520px; width:100%;
+      font-size:0.78rem; color:#ff9999; text-align:left;
+      font-family:monospace; line-height:1.6; word-break:break-all;
+    }
+    .retry-btn {
+      margin-top:4px; padding:10px 28px; border-radius:50px;
+      background:var(--blue); color:#fff; border:none;
+      font-weight:700; font-size:0.9rem; cursor:pointer;
+    }
+    .retry-btn:hover { background:#00b8cc; }
+    .hidden { display:none !important; }
+    footer {
+      text-align:center; margin-top:60px; color:var(--muted); font-size:0.78rem;
+      border-top:1px solid var(--border); padding-top:30px;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon"><i class="fas fa-futbol"></i></div>
+      <div class="brand-name">Crick<span>cast</span> Football Hub</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a href="https://t.me/addlist/6qALMSdKoVVkNWI1" target="_blank"
+         style="display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:50px;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.25);color:#00e5ff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.85rem;letter-spacing:1.5px;text-decoration:none;text-transform:uppercase;transition:all 0.2s;"
+         onmouseover="this.style.background='rgba(0,229,255,0.2)'" onmouseout="this.style.background='rgba(0,229,255,0.1)'">
+        <i class="fab fa-telegram"></i> Telegram
+      </a>
+      <div class="live-indicator"><div class="pulse-dot"></div> LIVE NOW</div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('all')"      id="tab-all">All</button>
+    <button class="tab"        onclick="switchTab('live')"     id="tab-live">Live</button>
+    <button class="tab"        onclick="switchTab('upcoming')" id="tab-upcoming">Upcoming</button>
+  </div>
+
+  <div id="state-loading" class="state">
+    <div class="spinner"></div>
+    <p>Loading matches…</p>
+  </div>
+
+  <div id="state-error" class="state hidden">
+    <i class="fas fa-exclamation-triangle" style="font-size:2rem;color:#ff6b6b;"></i>
+    <p id="error-msg" style="color:var(--muted)">Failed to load match data.</p>
+    <pre id="error-detail" class="error-detail hidden"></pre>
+    <button class="retry-btn" onclick="loadMatches()">Retry</button>
+  </div>
+
+  <div id="state-empty" class="state hidden">
+    <i class="fas fa-calendar-times" style="font-size:2rem;color:var(--muted);"></i>
+    <p>No matches in this category right now.</p>
+  </div>
+
+  <div id="grid" class="grid hidden"></div>
+
+  <footer>
+    <p>&copy; 2026 CRICKCAST LIVE &mdash; Premium Sports Streaming</p>
+    <p id="last-updated" style="margin-top:6px;opacity:0.5;"></p>
+  </footer>
+
+</div>
+<script>
+  const JSON_URL    = 'https://raw.githubusercontent.com/srhady/fifaplus/refs/heads/main/match_data.json';
+  const PLAYER_PAGE = 'fc-play.html';
+
+  let matches   = [];
+  let activeTab = 'all';
+
+  async function loadMatches() {
+    showState('state-loading');
+
+    // ── Step 1: verify proxy is alive ──────────────────────────────────────
+    try {
+      const probe = await fetch('/api/proxy');
+      if (probe.status === 404) {
+        throw new Error(
+          'Proxy function not found (404).\n\n' +
+          'Make sure functions/api/proxy.js is committed to your GitHub repo ' +
+          'and Cloudflare Pages has finished deploying.'
+        );
+      }
+    } catch (err) {
+      if (err.message.includes('404') || err.message.includes('Proxy')) {
+        setError('Proxy not deployed', err.message);
+        return;
+      }
+      // network error — proxy may still work, continue
+    }
+
+    // ── Step 2: fetch JSON through proxy ───────────────────────────────────
+    try {
+      const url = '/api/proxy?u=' + encodeURIComponent(JSON_URL) + '&_=' + Date.now();
+      const res  = await fetch(url);
+
+      if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        throw new Error(`Proxy returned HTTP ${res.status}\n${body.slice(0, 300)}`);
+      }
+
+      const text = await res.text();
+
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(
+          'Proxy returned non-JSON response.\n\n' +
+          'First 200 chars:\n' + text.slice(0, 200)
+        );
+      }
+
+      matches = data.matches || [];
+      const lu = data.metadata?.last_update_time;
+      if (lu) document.getElementById('last-updated').textContent = 'Last updated: ' + lu;
+
+      renderMatches();
+
+    } catch (err) {
+      console.error('[loadMatches]', err);
+      setError('Could not load matches', err.message);
+    }
+  }
+
+  function setError(title, detail) {
+    document.getElementById('error-msg').textContent = title;
+    const box = document.getElementById('error-detail');
+    if (detail) { box.textContent = detail; box.classList.remove('hidden'); }
+    showState('state-error');
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    renderMatches();
+  }
+
+  function renderMatches() {
+    let list = matches;
+    if (activeTab === 'live')     list = matches.filter(m => m.status === 'live' || m.status === 'started');
+    if (activeTab === 'upcoming') list = matches.filter(m => m.status === 'upcoming');
+
+    if (!list.length) { showState('state-empty'); return; }
+
+    showState('grid');
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    list.forEach((m, i) => {
+      const card = buildCard(m);
+      card.style.animationDelay = (i * 0.05) + 's';
+      grid.appendChild(card);
+    });
+  }
+
+  function buildCard(m) {
+    const isLive = m.status === 'live' || m.status === 'started';
+    const thumb  = m.wideCoverUrl || m.backdropUri || '';
+    const title  = m.title || 'Football Match';
+    const cat    = m.category || 'Football';
+    const start  = m.startDate ? new Date(m.startDate).toLocaleString() : '';
+
+    let href = null;
+    if (isLive && m.stream_data?.mpd_link) {
+      const p = new URLSearchParams({ url: m.stream_data.mpd_link, title });
+      if (m.stream_data.decryption_keys?.length)
+        p.set('keys', m.stream_data.decryption_keys.join(','));
+      href = PLAYER_PAGE + '?' + p.toString();
+    }
+
+    const fb = 'data:image/svg+xml,%3Csvg xmlns%3D%22http%3A//www.w3.org/2000/svg%22 width%3D%22800%22 height%3D%22450%22%3E%3Crect fill%3D%22%230d1220%22 width%3D%22800%22 height%3D%22450%22/%3E%3Ctext x%3D%2250%25%22 y%3D%2250%25%22 fill%3D%22%23334466%22 font-size%3D%2260%22 text-anchor%3D%22middle%22 dy%3D%22.35em%22%3E%E2%9A%BD%3C/text%3E%3C/svg%3E';
+
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <div class="card-thumb">
+        <img src="${thumb || fb}" alt="${title}" loading="lazy" onerror="this.src='${fb}'">
+        ${isLive
+          ? `<div class="badge-live"><span style="width:6px;height:6px;border-radius:50%;background:#fff;display:inline-block"></span> LIVE</div>`
+          : `<div class="badge-upcoming">UPCOMING</div>`}
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${cat}</div>
+        <div class="card-title">${title}</div>
+        ${start ? `<div class="card-meta"><i class="far fa-clock"></i> ${start}</div>` : ''}
+        ${href
+          ? `<a href="${href}" class="btn-watch live"><i class="fas fa-play"></i> WATCH LIVE</a>`
+          : `<div class="btn-watch upcoming"><i class="fas fa-${isLive ? 'signal' : 'clock'}"></i> ${isLive ? 'STREAM UNAVAILABLE' : 'UPCOMING'}</div>`}
+      </div>`;
+    return div;
+  }
+
+  function showState(id) {
+    ['state-loading','state-error','state-empty','grid'].forEach(x =>
+      document.getElementById(x).classList.toggle('hidden', x !== id)
+    );
+  }
+
+  loadMatches();
+  setInterval(loadMatches, 5 * 60 * 1000);
+</script>
+</body>
+</html>
